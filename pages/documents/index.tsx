@@ -3,7 +3,7 @@ import { useRouter } from "next/router";
 import Link from "next/link";
 
 import { useTeam } from "@/context/team-context";
-import { EyeOffIcon, FolderPlusIcon, PlusIcon } from "lucide-react";
+import { ArchiveIcon, EyeOffIcon, FolderPlusIcon, PlusIcon } from "lucide-react";
 
 import useDocuments, { useHiddenDocuments, useRootFolders } from "@/lib/swr/use-documents";
 import { handleInvitationStatus } from "@/lib/utils";
@@ -39,6 +39,7 @@ export default function Documents() {
     isValidating,
     isFiltered,
     loading,
+    archivedQuery,
   } = useDocuments();
   const { folders: hiddenFolders, documents: hiddenDocuments } =
     useHiddenDocuments();
@@ -105,6 +106,25 @@ export default function Documents() {
             <SearchBoxPersisted loading={isValidating} inputClassName="h-10" />
           </div>
           <SortButton />
+          <Button
+            variant={archivedQuery === "true" ? "default" : "outline"}
+            size="icon"
+            title={archivedQuery === "true" ? "Show active documents" : "Show archived documents"}
+            onClick={() => {
+              const params = new URLSearchParams(window.location.search);
+              if (archivedQuery === "true") {
+                params.delete("archived");
+              } else {
+                params.set("archived", "true");
+              }
+              router.push(`/documents?${params.toString()}`, undefined, {
+                shallow: true,
+              });
+            }}
+            className="border-gray-500 bg-gray-50 hover:bg-gray-200 dark:bg-black hover:dark:bg-muted"
+          >
+            <ArchiveIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
+          </Button>
           {hasHiddenItems && (
             <Link href="/documents/hidden" aria-label="View hidden documents">
               <Button

@@ -31,8 +31,14 @@ export default async function handle(
     }
 
     const { teamId } = req.query as { teamId: string };
-    const { query, sort } = req.query as { query?: string; sort?: string };
+    const { query, sort, archived } = req.query as {
+      query?: string;
+      sort?: string;
+      archived?: string;
+    };
     const userId = (session.user as CustomUser).id;
+
+    const showArchived = archived === "true";
 
     const usePagination = !!(query || sort);
     const page = usePagination ? Number(req.query.page) || 1 : undefined;
@@ -82,6 +88,7 @@ export default async function handle(
       const baseWhere = {
         teamId: teamId,
         hiddenInAllDocuments: false, // Exclude directly hidden documents
+        archived: showArchived, // Filter by archived status
         ...(query && {
           name: {
             contains: query,
@@ -273,6 +280,7 @@ export default async function handle(
                 documents: {
                   where: {
                     hiddenInAllDocuments: false,
+                    archived: showArchived,
                   },
                 },
                 childFolders: {

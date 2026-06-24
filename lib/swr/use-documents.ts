@@ -15,6 +15,7 @@ export default function useDocuments() {
   const queryParams = router.query;
   const searchQuery = queryParams["search"];
   const sortQuery = queryParams["sort"];
+  const archivedQuery = queryParams["archived"];
   const page = Number(queryParams["page"]) || 1;
   const pageSize = Number(queryParams["limit"]) || 10;
 
@@ -24,6 +25,7 @@ export default function useDocuments() {
   const queryParts = [];
   if (searchQuery) queryParts.push(`query=${searchQuery}`);
   if (sortQuery) queryParts.push(`sort=${sortQuery}`);
+  if (archivedQuery === "true") queryParts.push("archived=true");
   if (paginationParams) queryParts.push(paginationParams.substring(1));
   const queryString = queryParts.length > 0 ? `?${queryParts.join('&')}` : '';
 
@@ -52,8 +54,9 @@ export default function useDocuments() {
     pagination: data?.pagination,
     isValidating,
     loading: !data && !error,
-    isFiltered: !!searchQuery || !!sortQuery,
+    isFiltered: !!searchQuery || !!sortQuery || archivedQuery === "true",
     error,
+    archivedQuery,
   };
 }
 

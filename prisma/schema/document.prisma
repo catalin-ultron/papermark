@@ -17,6 +17,7 @@ model Document {
   agentsEnabled        Boolean             @default(false) // This indicates if AI agents are enabled for this document
   downloadOnly         Boolean             @default(false) // Indicates if the document is download only
   hiddenInAllDocuments Boolean             @default(false) // Indicates if the document is hidden from All Documents view
+  archived             Boolean             @default(false) // Indicates if the document is archived
   createdAt            DateTime            @default(now())
   updatedAt            DateTime            @updatedAt
   links                Link[]
